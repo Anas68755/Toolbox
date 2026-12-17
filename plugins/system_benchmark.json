@@ -1,0 +1,22 @@
+{
+  "tid": "system_benchmark",
+  "title": "System Benchmark",
+  "section": "Plugins",
+  "icon": "⚡",
+  "keywords": "benchmark cpu memory speed sample",
+  "version": "1.0",
+  "content": [
+    { "type": "card", "title": "Machine report", "blocks": [
+      { "type": "buttons", "buttons": [
+        { "label": "Copy report", "action": "copy:{OS} · {CPUs} cores · {RAM} RAM" }
+      ] },
+      { "type": "text", "value": "{OS}\n{Arch}\nCPUs: {CPUs}\nMemory: {RAM}\nHostname: {Host}" }
+    ] },
+    { "type": "card", "title": "About plugin tools", "blocks": [
+      { "type": "text", "value": "Static values come from the app: OS, Arch, CPUs, RAM, Host, User. Buttons can copy them, toast them, or open another tool with open:<tid>." },
+      { "type": "buttons", "buttons": [
+        { "label": "Toast CPU count", "action": "toast:{CPUs} logical cores" }
+      ] }
+    ] }
+  ]
+}

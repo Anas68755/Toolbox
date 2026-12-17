@@ -1,0 +1,26 @@
+{
+  "name": "ultimate-toolbox",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Ultimate Toolbox Pro - desktop toolkit (Rust + Tauri)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "app": "npm run build && cargo run --release --features custom-protocol",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@tauri-apps/cli": "^2.13.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

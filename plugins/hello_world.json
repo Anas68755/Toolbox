@@ -1,0 +1,19 @@
+{
+  "tid": "hello_world",
+  "title": "Hello Plugin",
+  "section": "Plugins",
+  "icon": "👋",
+  "keywords": "hello demo greeting sample",
+  "version": "1.0",
+  "content": [
+    { "type": "card", "title": "Hello from the plugin system", "blocks": [
+      { "type": "field", "label": "Your name", "placeholder": "…" },
+      { "type": "buttons", "buttons": [
+        { "label": "Greet", "action": "toast:Hello, {Your name}! 👋" },
+        { "label": "Copy greeting", "action": "copy:Hello, {Your name}! 👋" },
+        { "label": "Open Calculator", "action": "open:calc" }
+      ] },
+      { "type": "text", "value": "Write your name, then press Greet — a plugin is just a manifest 🙂" }
+    ] }
+  ]
+}
