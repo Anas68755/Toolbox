@@ -263,7 +263,7 @@ mod tests {
     #[test]
     fn defaults_match_the_original() {
         let manifest: PluginManifest = serde_json::from_str(
-            r#"{"tid": "mini", "title": "Mini"}",
+            r#"{"tid": "mini", "title": "Mini"}"#,
         ).unwrap();
         assert_eq!(manifest.section, "Plugins", "register_tool's default section");
         assert_eq!(manifest.icon, "🧩", "register_tool's default icon");
