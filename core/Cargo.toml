@@ -1,0 +1,43 @@
+[package]
+name = "toolbox-core"
+version = "1.0.0"
+edition = "2021"
+description = "GUI-independent backend of Ultimate Toolbox Pro"
+license = "MIT"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sysinfo = "0.40"
+tempfile = "3"
+sha1 = "0.11"
+md-5 = "0.11"
+sha2 = "0.11"
+sha3 = "0.12"
+blake2 = "0.11"
+hex = "0.4"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+walkdir = "3"
+regex = "1"
+csv = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+chrono-tz = "0.10"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "rustls", "system-proxy", "stream"] }
+if-addrs = "0.16"
+base64 = "0.23"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "gif"] }
+qrcode = "0.15"
+similar = "3"
+url = "2"
+uuid = { version = "1", features = ["v1", "v4", "v5"] }
+pbkdf2 = "0.13"
+hmac = "0.13"
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
+getrandom = "0.4"
+urlencoding = "2"
+futures-util = { version = "0.3", default-features = false }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "process", "time"] }
+
+[dev-dependencies]
+mockito = "1"
