@@ -98,7 +98,7 @@ fn lock_settings(state: &AppState) -> std::sync::MutexGuard<'_, Settings> {
     state.settings.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-// ─── Shell commands ──────────────────────────────────────────────────────
+// ─── Shell commands ──────────────────────────────────────────────────────────
 
 #[tauri::command]
 /// Built-in tools plus any tools declared by plugins (same JSON shape).
@@ -192,7 +192,7 @@ fn app_info(app: AppHandle, state: State<'_, AppState>) -> Result<AppInfo, Strin
     })
 }
 
-// ─── System tools ────────────────────────────────────────────────────────
+// ─── System tools ────────────────────────────────────────────────────────────
 
 #[tauri::command(async)]
 async fn system_report(state: State<'_, AppState>) -> Result<String, String> {
@@ -245,7 +245,7 @@ fn tz_convert(from: String, to: String, when: String) -> Result<String, String> 
     toolbox_core::system_tools::tz_convert(&from, &to, &when)
 }
 
-// ─── Files tools ─────────────────────────────────────────────────────────
+// ─── Files tools ─────────────────────────────────────────────────────────────
 
 #[tauri::command(async)]
 async fn organize(folder: String, dry_run: bool) -> Result<String, String> {
@@ -337,7 +337,7 @@ async fn json_to_csv(path: String) -> Result<String, String> {
     run_blocking(move || toolbox_core::files::json_to_csv(&path)).await
 }
 
-// ─── Text tools ──────────────────────────────────────────────────────────
+// ─── Text tools ──────────────────────────────────────────────────────────────
 
 #[tauri::command]
 fn count_text(text: String) -> String {
@@ -384,7 +384,7 @@ fn analyze_url(url: String) -> Result<String, String> {
     toolbox_core::text_tools::analyze_url(&url)
 }
 
-// ─── Security tools ──────────────────────────────────────────────────────
+// ─── Security tools ──────────────────────────────────────────────────────────
 
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
@@ -520,7 +520,7 @@ fn vault_delete(state: State<'_, AppState>) -> Result<Vec<String>, String> {
     Ok(names)
 }
 
-// ─── Data tools ──────────────────────────────────────────────────────────
+// ─── Data tools ──────────────────────────────────────────────────────────────
 
 #[tauri::command]
 fn fake_output(count: String, format: String) -> Result<String, String> {
@@ -554,7 +554,7 @@ fn lorem(unit: String, count: String) -> Result<String, String> {
     toolbox_core::data_tools::lorem(&unit, &count)
 }
 
-// ─── Media tools ─────────────────────────────────────────────────────────
+// ─── Media tools ─────────────────────────────────────────────────────────────
 
 #[tauri::command]
 fn color_convert(format: String, value: String) -> Result<ColorInfo, String> {
@@ -576,7 +576,7 @@ fn image_process(path: String, op: String, width: String, height: String, format
     toolbox_core::media_tools::image_process(&path, &op, &width, &height, &format)
 }
 
-// ─── Calc & Time tools ───────────────────────────────────────────────────
+// ─── Calc & Time tools ───────────────────────────────────────────────────────
 
 #[tauri::command]
 fn calc_eval(expr: String) -> Result<String, String> {
@@ -598,7 +598,7 @@ fn timestamp_convert(value: f64) -> Result<String, String> {
     toolbox_core::calc_tools::timestamp_convert(value, chrono::Utc::now().timestamp() as f64)
 }
 
-// ─── Network tools (step 5) ──────────────────────────────────────────────
+// ─── Network tools (step 5) ──────────────────────────────────────────────────
 
 #[tauri::command]
 async fn ports_scan(
@@ -638,7 +638,7 @@ fn api_key(state: &AppState, name: &str) -> String {
         .api_keys.get(name).cloned().unwrap_or_default()
 }
 
-// ─── API tools (step 5) ──────────────────────────────────────────────────
+// ─── API tools (step 5) ──────────────────────────────────────────────────────
 
 #[tauri::command]
 async fn weather_fetch(state: State<'_, AppState>, city: String) -> Result<String, String> {
@@ -750,7 +750,7 @@ async fn iss_fetch(state: State<'_, AppState>) -> Result<String, String> {
     toolbox_core::api_tools::iss(&state.http).await
 }
 
-// ─── Plugin system (step 7) ──────────────────────────────────────────────
+// ─── Plugin system (step 7) ──────────────────────────────────────────────────
 
 #[derive(serde::Serialize)]
 struct PluginScan {
@@ -805,7 +805,7 @@ fn plugin_expand(
     expand_placeholders(&text, &fields, &plugin_facts(&state))
 }
 
-// ─── PolyBuild (step 6) ──────────────────────────────────────────────────
+// ─── PolyBuild (step 6) ──────────────────────────────────────────────────────
 
 #[tauri::command]
 fn polybuild_script(state: State<'_, AppState>) -> Option<String> {
@@ -981,7 +981,7 @@ fn chrono_now_string() -> String {
     format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", secs / 3600, secs % 3600 / 60, secs % 60)
 }
 
-// ─── Local LLM (step 6) ──────────────────────────────────────────────────
+// ─── Local LLM (step 6) ──────────────────────────────────────────────────────
 
 const LLM_INSTALL_HELP: &str = r#"llama-cpp-python (in-process engine) is not part of this Rust port.
 Use the llama.cpp Server backends instead: Backend = 'llama.cpp Server (running)'
@@ -1327,7 +1327,7 @@ async fn execute_agent_tool(
     }
 }
 
-// ─── Productivity tools ──────────────────────────────────────────────────
+// ─── Productivity tools ──────────────────────────────────────────────────────
 
 #[tauri::command]
 fn todo_list(state: State<'_, AppState>) -> Vec<Task> {
