@@ -33,7 +33,8 @@ struct AppState {
     portable: bool,
     // PolyBuild streaming + history (step 6)
     pb_log: std::sync::Arc<Mutex<Vec<String>>>,
-    pb_stop: std::sync::Arc<Mutex<Vec<String>>>,
+    pb_stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    // Local LLM streaming + session (step 6)
     llm_stream: std::sync::Arc<Mutex<Vec<String>>>,
     llm_done: std::sync::Arc<std::sync::atomic::AtomicBool>,
     llm_stop: std::sync::Arc<std::sync::atomic::AtomicBool>,
@@ -1211,7 +1212,7 @@ fn llm_new_chat(state: State<'_, AppState>) {
     state.llm_messages.lock().unwrap_or_else(|e| e.into_inner()).clear();
 }
 
-/// One agent step: ask the model, parse a `` block, execute the
+/// One agent step: ask the model, parse a `<tool_call>` block, execute the
 /// tool and return both — the frontend keeps stepping until the answer is final.
 #[tauri::command]
 async fn llm_agent_step(
@@ -1273,7 +1274,7 @@ fn agent_messages(state: &AppState, task: &str, params: &LlmParams) -> Vec<serde
         sys.push_str(&system);
         sys.push_str("\n\n");
     }
-    sys.push_str(r#"You are an agent. Use tools by replying with a  block containing JSON like {"name": ..., "arguments": {...}}. Available tools: web_search(query), web_fetch(url), read_file(path, offset), write_file(path, content, append), list_dir(path), run_command(command). Answer without a tool call when the task is done."#);
+    sys.push_str(r#"You are an agent. Use tools by replying with a <tool_call> block containing JSON like {"name": ..., "arguments": {...}}. Available tools: web_search(query), web_fetch(url), read_file(path, offset), write_file(path, content, append), list_dir(path), run_command(command). Answer without a tool call when the task is done."#);
     msgs.push(json!({"role": "system", "content": sys}));
     for m in state.llm_messages.lock().unwrap_or_else(|e| e.into_inner()).iter() {
         msgs.push(m.clone());
