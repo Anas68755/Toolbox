@@ -1,0 +1,7 @@
+* text=auto
+*.png binary
+*.ico binary
+*.icns binary
+*.b64 text eol=lf
+*.bat text eol=crlf
+*.sh text eol=lf
