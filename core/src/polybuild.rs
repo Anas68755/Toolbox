@@ -500,7 +500,7 @@ print("starting build")
 print("warning: cache is stale", flush=True)
 print("ERROR: no compiler found", flush=True)
 print("Build completed successfully", flush=True)
-"#").unwrap();
+"#).unwrap();
         let stop = Arc::new(AtomicBool::new(false));
         let lines = Mutex::new(Vec::new());
         let args = vec!["python".into(), script.display().to_string()];
@@ -521,7 +521,7 @@ import time
 for _ in range(60):
     print("tick", flush=True)
     time.sleep(0.2)
-"#").unwrap();
+"#).unwrap();
         let stop2 = Arc::new(AtomicBool::new(false));
         stop2.store(true, Ordering::Relaxed);
         let (code, _) = run_build(&["python".into(), long.display().to_string()],
