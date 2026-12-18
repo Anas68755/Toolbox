@@ -620,7 +620,7 @@ mod tests {
         let entry = VaultEntry { t: "T".into(), u: "U".into(), p: "P".into(), url: "L".into(), n: "N".into() };
         let json = serde_json::to_string(&entry).unwrap();
         assert_eq!(json, r#"{"t":"T","u":"U","p":"P","url":"L","n":"N"}"#);
-        let parsed: VaultEntry = serde_json::from_str(r#"{"t":"T"}"#").unwrap();
+        let parsed: VaultEntry = serde_json::from_str(r#"{"t":"T"}"#).unwrap();
         assert!(parsed.u.is_empty(), "missing fields default to empty");
     }
 }
