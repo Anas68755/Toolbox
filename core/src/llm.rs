@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 use crate::api_tools::html_unescape;
 use crate::net_tools::http_json;
 
-// ─── GGUF value-type table (v2/v3 layout) ──────────────────────────────
+// ─── GGUF value-type table (v2/v3 layout) ────────────────────────────────────
 
 /// (struct format, byte size); str = 8, arr = 9 are handled separately.
 fn gguf_value_spec(vt: u32) -> Option<(&'static str, usize)> {
@@ -203,7 +203,7 @@ pub fn read_gguf_metadata(path: &Path) -> GgufMeta {
     out
 }
 
-// ─── Tensor scan (MoE detection + theoretical weight sizes) ──────────────
+// ─── Tensor scan (MoE detection + theoretical weight sizes) ──────────────────
 
 #[derive(Debug, Default, Clone, serde::Serialize)]
 pub struct TensorScan {
@@ -307,7 +307,7 @@ pub fn scan_gguf_tensors(path: &Path) -> TensorScan {
     out
 }
 
-// ─── RAM estimator ────────────────────────────────────────────────────────
+// ─── RAM estimator ───────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct RamEstimate {
@@ -384,7 +384,7 @@ pub fn estimate_ram(
     out
 }
 
-// ─── llama-server flag builders ──────────────────────────────────────────
+// ─── llama-server flag builders ──────────────────────────────────────────────
 
 pub const LLM_OPT_FLAGS: [&str; 8] = [
     "-fa", "--cache-type-k", "--cache-type-v", "--override-tensor", "-md",
@@ -444,7 +444,7 @@ pub fn lowram_flags(lowram: bool, kv_q: &str, moe: bool, draft: &str) -> Vec<Str
     flags
 }
 
-// ─── Chat request body + SSE stream ──────────────────────────────────────
+// ─── Chat request body + SSE stream ──────────────────────────────────────────
 
 pub fn chat_body(
     messages: &[Value],
@@ -599,7 +599,7 @@ pub async fn chat_stream<F: FnMut(&str) + Send>(
     Ok(stats)
 }
 
-// ─── Think filter: streaming <think>…</think> suppression ────────────────
+// ─── Think filter: streaming <think>…</think> suppression ────────────────────
 
 const THINK_OPEN: [&str; 3] = ["<think>", "<thinking>", "<reasoning>"];
 const THINK_CLOSE: [&str; 3] = ["</think>", "</thinking>", "</reasoning>"];
@@ -684,7 +684,7 @@ impl ThinkFilter {
     }
 }
 
-// ─── Agent tool belt ──────────────────────────────────────────────────────
+// ─── Agent tool belt ─────────────────────────────────────────────────────────
 
 pub const AGENT_READ_BYTES: usize = 5800;
 
@@ -1157,7 +1157,7 @@ pub async fn agent_web_fetch(client: &reqwest::Client, url: &str) -> Result<Stri
     Ok(format!("[{code}] {ct}\n{out}"))
 }
 
-// ─── llama-server auto-start ──────────────────────────────────────────────
+// ─── llama-server auto-start ─────────────────────────────────────────────────
 
 /// Start `llama-server` with the model + flags, poll /health until ready
 /// (up to `ready_timeout` seconds), return the base URL.
