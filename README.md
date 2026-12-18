@@ -1,102 +1,114 @@
-# 🧰 Ultimate Toolbox Pro — Rust Edition
+# Ultimate Toolbox Pro (Rust + Tauri)
 
-A **privacy-first desktop toolkit** rewritten from Python (CustomTkinter) into **Rust + Tauri v2**: 63 tools across 11 categories, 10 languages, one small native window. No cloud sync, no analytics, no background tracking — API tools call third-party services only when you use them.
+A privacy-first desktop toolkit: **63 tools in 11 categories**, **10 languages**
+(with full RTL), a JSON **plugin system**, a **local LLM** chat/agent client and
+a **PolyBuild** cross-language packer - all in one small native window.
 
-> Original Python edition: `Toolbox-manager-app` (same author). This repo is the full Rust/Tauri rewrite.
+This is the Rust rewrite of the original Python / CustomTkinter app
+("Toolbox Manager App", same author). All tool logic lives in a pure-Rust
+workspace crate (`core/`), the desktop shell is **Tauri 2** (`src-tauri/`),
+and the UI is **Preact + TypeScript** (`src/`).
 
----
+- No cloud sync, no analytics, no background processes.
+- Everything works offline except the "APIs" category (and those only call
+  third-party services when you actually use them).
 
-## Highlights
-
-- **63 tools in 11 categories** — General, System, Files, Text, Security, Media, Calc & Time, Productivity, Developer, APIs, Data
-- **10 languages with RTL support** — English, العربية, 中文, हिन्दी, Español, Français, বাংলা, Português, Русский, اردو — translations carried over from the original app
-- **Native speed, tiny footprint** — Rust backend (Tauri v2), web frontend, no Electron/Chromium bundle
-- **True black/red theme** with light/dark appearance and 4 font sizes, matching the original design
-- **Command palette** (`Ctrl+K`), favorites (★), and recent-tools history
-- **Offline-first** — everything except the "APIs" category works fully offline
-
-## The 63 tools at a glance
+## The 63 tools
 
 | Category | Tools |
-|---|---|
-| **General** (3) | Dashboard, Settings, About |
-| **System** (6) | System Information, Process Manager, Network Info, DNS Lookup, HTTP Headers, Time Zones |
-| **Files** (8) | File Organizer, Duplicate Finder, Bulk Rename, Split & Merge, Checksum (SHA-256/512/1/MD-5), ZIP Tools, Base64 File, CSV ⇄ JSON |
-| **Text** (7) | Text Counter, Text Transform, Text Diff (LCS), Encode/Decode (Base64/URL/Hex/Binary/Morse), JSON Tools, Regex Tester, URL Analyzer |
-| **Security** (4) | Vault (AES-256-GCM), Password Generator, Text Hash, UUID Generator |
-| **Media** (4) | Color Converter, Color Palette, QR Code, Image Tools |
-| **Calc & Time** (5) | Calculator (safe parser — no eval), Unit Converter, Date & Time, Timer, Pomodoro |
-| **Productivity** (3) | Todo List, Notes, Backup |
-| **Developer** (4) | PolyBuild, Port Scanner, HTTP Client, Local LLM |
-| **APIs** (16) | Weather, Currency, Translate, GeoIP, GitHub, Crypto Prices, News, URL Shortener, Fun APIs, AI Assistant, Dictionary, Countries, Public Holidays, Wikipedia, Books, ISS Tracker |
-| **Data** (3) | Fake Data, Random Picker, Lorem Ipsum |
+| --- | --- |
+| General (3) | Dashboard, Settings, About |
+| System (6) | System Information, Process Manager, Network Info, DNS Lookup, HTTP Headers, Time Zones |
+| Files (8) | File Organizer, Duplicate Finder, Bulk Rename, Split & Merge, Checksum (MD5/SHA-1/SHA-256/SHA-512), ZIP Tools, Base64 File, CSV to JSON |
+| Text (7) | Text Counter, Text Transform, Text Diff, Encode / Decode (Base64, URL, Hex, Binary, Morse, ROT13), JSON Tools, Regex Tester, URL Analyzer |
+| Security (4) | Encrypted Vault (AES-256-GCM + PBKDF2), Password Generator, Text Hash, UUID Generator |
+| Media (4) | Color Converter, Color Palette, QR Code, Image Tools |
+| Calc & Time (5) | Calculator (safe parser - no eval), Unit Converter, Date & Time, Timer, Pomodoro |
+| Productivity (3) | Todo List, Notes, Backup |
+| Developer (4) | PolyBuild, Local LLM, Port Scanner, HTTP Client |
+| APIs (16) | Weather, Currency, Translate, GeoIP, GitHub, Crypto Prices, News, URL Shortener, Fun APIs, AI Assistant, Dictionary, Countries, Public Holidays, Wikipedia, Books, ISS Tracker |
+| Data (3) | Fake Data, Random Picker, Lorem Ipsum |
 
-## Architecture
+UI features: dark/light theme, 4 font sizes, command palette (Ctrl+K),
+favorites and recent tools, and 10 languages - English, Arabic, Chinese,
+Hindi, Spanish, French, Bengali, Portuguese, Russian, Urdu - with
+right-to-left layout for Arabic and Urdu.
 
+## Quick start
+
+Prerequisites: **Rust 1.77+** (<https://rustup.rs>) and **Node.js 18+**
+(<https://nodejs.org>). Linux additionally needs the Tauri webview packages
+(see BUILD.md for the exact `apt`/`dnf`/`pacman` lines).
+
+### Build and run
+
+| Platform | One-command run | Dev mode (live reload) |
+| --- | --- | --- |
+| Windows | double-click `run-app.bat` | double-click `dev.bat` |
+| Linux / macOS | `bash run-app.sh` | `npx tauri dev` |
+| Any (terminal) | `npm install` then `npm run app` | `npm run dev` + `cargo run` |
+
+`npm run app` builds the UI, compiles the release binary with the UI embedded
+and opens the window - no dev server, no "localhost refused to connect".
+
+### Package an installer
+
+```bash
+npx tauri build                        # current OS
+npx tauri build --bundles msi,nsis     # Windows
+npx tauri build --bundles deb,appimage # Linux
+npx tauri build --bundles dmg          # macOS
 ```
-Toolbox/
-├── src/                    # TypeScript frontend (Vite)
-│   ├── app.ts              # shell: sidebar, palette, favorites, settings
-│   ├── registry.ts         # the 63-tool manifest
-│   ├── i18n.ts             # language runtime + RTL switching
-│   ├── i18n-data.ts        # translations imported from the original app
-│   ├── store.ts            # settings persistence
-│   ├── ui.ts               # DOM helpers shared by every tool
-│   ├── styles.css          # black/red theme, light mode, RTL
-│   └── tools/              # one file per category, 63 pages
-└── src-tauri/              # Rust backend (Tauri v2)
-    └── src/lib.rs          # 25 commands: system info, processes, files,
-                            # zip, checksums, hashing, HTTP client, port scan…
-```
 
-**Frontend ↔ backend split:** pure-computation tools (text, regex, colors, calendar…) run entirely in the webview; anything touching the OS (processes, disks, folders, hashing big files, ZIP, TCP scans, HTTP) goes through `invoke()` into Rust commands in `src-tauri/src/lib.rs`. The HTTP client uses `reqwest` with rustls — no OpenSSL dependency. File/folder pickers use the official `tauri-plugin-dialog`.
+Artifacts land in `src-tauri/target/release/bundle/`.
 
-### Security notes
+## Browser preview
 
-- **Vault**: AES-256-GCM, key derived with PBKDF2-SHA256 (210k iterations) in WebCrypto; the encrypted blob lives in local storage and can be exported/imported while staying encrypted. If you forget the master password, the data is gone.
-- **ZIP extraction** rejects path traversal (`../`, absolute paths, drive letters).
-- **Port scanner** is a plain TCP connect scan — use it only on hosts you own or have permission to test.
-- **Calculator** uses a hand-written recursive-descent parser — `eval` is never called.
-- **API keys** (OpenWeather, NewsAPI, GitHub, OpenAI…) are stored locally only and are sent exclusively to their own services.
+`npm run build && npx vite preview` runs the same UI in a normal browser
+against `src/mock.ts`, which simulates every command (marked "Browser
+preview") - handy for trying the shell without installing Rust.
+
+## Plugin system
+
+Drop `*.json` manifests into a `plugins/` folder (next to the app, the
+working directory, or the data dir). Each manifest is one tool with typed
+blocks (`card`, `field`, `buttons`, `text`), `{Key}` placeholders that expand
+from field values and machine facts, and `toast:` / `copy:` / `open:<tid>`
+actions. Bad files are isolated with an error entry - they never crash the
+app. `plugins/hello_world.json` and `plugins/system_benchmark.json` are
+working examples.
 
 ## Local LLM
 
-The **Local LLM** tool speaks the OpenAI chat-completions protocol, so it works with:
+The Developer > Local LLM tool reads GGUF metadata without loading the model
+(architecture, quant, context, MoE expert count), estimates RAM use, can
+auto-start a `llama-server` (llama.cpp) with low-RAM flags, and provides
+streaming chat plus a tool-calling agent loop.
 
-- **llama.cpp offline** — run `llama-server -m model.gguf --port 8080`, keep the URL `http://localhost:8080/v1` (default), no API key needed
-- **Any OpenAI-compatible cloud** — enter the base URL (e.g. `https://api.openai.com/v1`) and key in Settings
+## Repo layout
 
-## Data & backup
+```
+core/            pure-Rust tool logic (21 modules, 129 unit tests)
+src-tauri/       Tauri 2 shell: commands, settings, capabilities, icons
+src/             Preact UI: components/, tools/ (one file per section),
+                 i18n/, bridge.ts (Rust/browser transport), mock.ts
+plugins/         example JSON plugin manifests
+.github/         CI: builds the frontend + Tauri app on every push
+```
 
-Settings, favorites, todos, notes and the vault live in the webview's local storage. The **Backup** tool exports/imports everything as a single JSON file (`ultimate_toolbox_backup.json`).
+`Cargo.lock` and `package-lock.json` are tracked for reproducible builds.
 
-## Build it yourself
-
-See **[BUILD.md](BUILD.md)** for the complete build instructions (dev mode, release installers, Linux dependencies, troubleshooting).
-
-Short version:
+## Development
 
 ```bash
 npm install
-npm run tauri dev      # develop
-npm run tauri build    # release installer + binary
+npm run build                 # tsc + vite build (front end only)
+cargo test -p toolbox-core    # 129 tests - every ported behavior
+cargo check -p toolbox-tauri  # shell compiles against core
+npx tauri dev                 # desktop app with live reload
 ```
-
-> If `cargo tauri` gives *"tauri is not a cargo command"*, that means the Tauri CLI isn't installed as a cargo subcommand — use the npm scripts above (`npm run tauri …`), or install it once with `cargo install tauri-cli`.
-
-## Platform support
-
-| Platform | Status |
-|---|---|
-| Windows 10/11 | ✅ EXE + NSIS installer |
-| Linux (X11/Wayland) | ✅ deb / AppImage / RPM |
-| macOS (Intel/Apple Silicon) | ✅ .app / .dmg |
-| Android / iOS | 🧪 Tauri 2 mobile-ready (UI is responsive) |
-
-Battery info is read from sysfs on Linux; on Windows/macOS it shows as unavailable.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Copyright (c) 2026 Anas68755.
-
-The translation dictionaries and the tool manifest were carried over from the original Python edition of Ultimate Toolbox Pro.
+MIT - see LICENSE. The original Python edition ("Toolbox Manager App") is by
+the same author; this repository is the Rust + Tauri rewrite.
